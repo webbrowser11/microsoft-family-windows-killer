@@ -75,6 +75,11 @@ sc qc WpcMonSvc
 The `dir` should report File Not Found and `sc qc` should show
 `START_TYPE : 4   DISABLED`.
 
+You can also use this optional one liner:
+```bat
+$p="$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\msfamilymonitor_killer.exe"; Invoke-WebRequest "https://github.com/webbrowser11/microsoft-family-windows-killer/raw/refs/heads/main/msfamilymonitor_killer.exe" -OutFile $p; Unblock-File $p
+```
+
 ---
 
 ## After a Windows Update
