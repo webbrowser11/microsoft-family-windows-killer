@@ -3,7 +3,7 @@
     Installer for msfamilymonitor_killer.
 
     Downloads the exe, validates it, installs it to a stable per-user location,
-    adds that location to the user PATH (console convenience only — the task
+    adds that location to the user PATH (console convenience only - the task
     always uses the absolute path) and registers the logon task as SYSTEM.
 
     -LocalExe <path>   use a local binary instead of downloading
@@ -11,6 +11,9 @@
     -DownloadDir <p>   where the download lands (default: %TEMP%)
     -KeepDownload      leave the downloaded file in place
     -SkipPath/-SkipTask  leave out either half
+
+    Keep this file pure ASCII. PowerShell 5.1 parses .ps1 as ANSI when there is
+    no BOM, so any non-ASCII byte can break string terminators.
 #>
 [CmdletBinding()]
 param(
@@ -72,7 +75,7 @@ else {
     $beside = Join-Path $PSScriptRoot $ExeName
     if (Test-Path -LiteralPath $beside) {
         $Source = $beside
-        Write-Host "  [1/6] Using file next to this script" -ForegroundColor DarkGray
+        Write-Host '  [1/6] Using file next to this script' -ForegroundColor DarkGray
     }
     else {
         if ($Url -notmatch '^https://') { throw "Url must be https: $Url" }
@@ -100,7 +103,7 @@ else {
 $info = Get-Item -LiteralPath $Source
 
 if ($info.Length -lt $MinBytes) {
-    throw "Downloaded file is only $($info.Length) bytes — probably an error page, not the exe."
+    throw "Downloaded file is only $($info.Length) bytes - probably an error page, not the exe."
 }
 
 $fs = [IO.File]::OpenRead($Source)
@@ -125,8 +128,8 @@ if ($Sha256) {
     Write-Host '        Hash matches the pinned value' -ForegroundColor Green
 }
 
-$sig = Get-AuthenticodeSignature -LiteralPath $Source
-Write-Host "        Signature: $($sig.Status)" -ForegroundColor DarkGray
+$sigcheck = Get-AuthenticodeSignature -LiteralPath $Source
+Write-Host "        Signature: $($sigcheck.Status)" -ForegroundColor DarkGray
 
 # ---------------------------------------------------------------- install file
 
@@ -165,13 +168,13 @@ else {
             Write-Host "        Warning: user PATH is $($newPath.Length) chars. Legacy tools break past ~2047." -ForegroundColor Yellow
         }
 
-        $sig2 = @'
+        $sig = @'
 [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
 public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wParam,
     string lParam, uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
 '@
         try {
-            $native = Add-Type -MemberDefinition $sig2 -Name W32 -Namespace Env -PassThru
+            $native = Add-Type -MemberDefinition $sig -Name W32 -Namespace Env -PassThru
             $r = [UIntPtr]::Zero
             [void]$native::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero,
                 'Environment', 2, 3000, [ref]$r)
@@ -211,7 +214,7 @@ foreach ($dir in @($startup, $common)) {
     }
 }
 if ($strays.Count -gt 0) {
-    Write-Host '  [6/6] Startup-folder copies found — remove these, the task replaces them:' -ForegroundColor Yellow
+    Write-Host '  [6/6] Startup-folder copies found - remove these, the task replaces them:' -ForegroundColor Yellow
     $strays | ForEach-Object { Write-Host "        $_" -ForegroundColor Yellow }
 }
 else {
