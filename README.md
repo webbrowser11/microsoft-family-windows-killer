@@ -172,10 +172,10 @@ By hand:
 
 ```bat
 dir C:\Windows\System32\WpcMon.exe
-sc qc WpcMonSvc
+sc.exe qc WpcMonSvc
 ```
 
-`dir` should report File Not Found and `sc qc` should show
+`dir` should report File Not Found and `sc.exe qc WpcMonSvc` should show
 `START_TYPE : 4   DISABLED`.
 
 ---
